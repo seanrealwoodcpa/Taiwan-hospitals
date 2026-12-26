@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>台灣醫院入口網站總覽</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- 設定 Google Fonts (Noto Sans TC 與 Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        med: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自訂捲軸與細緻過渡效果 */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(2, 132, 199, 0.15), 0 4px 8px -4px rgba(15, 23, 42, 0.06);
+            border-color: #bae6fd;
+        }
+        /* 隱藏水平捲軸但保留滑動功能（手機版縣市快捷列） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-med-100 selection:text-med-900">
+
+    <!-- 頂部 Hero 標題與搜尋列 -->
+    <header class="bg-gradient-to-br from-med-700 via-med-600 to-cyan-600 text-white shadow-lg relative overflow-hidden">
+        <!-- 背景裝飾幾何圓形 -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-300/20 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 relative z-10">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-3 max-w-3xl">
+                    <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-1 rounded-full text-xs sm:text-sm font-medium">
+                        <i class="fa-solid fa-hospital-user text-cyan-200"></i>
+                        <span>全台 22 縣市醫療院所快速導航</span>
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+                        台灣醫院入口網站總覽
+                    </h1>
+                    <p class="text-med-100 text-sm sm:text-base leading-relaxed">
+                        快速查詢全台各縣市醫院官方網站、掛號連結、地址與聯絡資訊，並附上衛福部與政府開放資料官方查詢入口，輕鬆找到您需要的醫療資源。
+                    </p>
+                </div>
+                <div class="hidden md:flex items-center justify-center w-24 h-24 rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 shadow-inner shrink-0">
+                    <i class="fa-solid fa-notes-medical text-5xl text-white/90"></i>
+                </div>
+            </div>
+
+            <!-- 即時搜尋框 -->
+            <div class="mt-8 max-w-3xl">
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 group-focus-within:text-med-600 transition-colors text-lg"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="搜尋醫院名稱、縣市、地區或層級（例如：台大、長庚、醫學中心、台南...）" 
+                        class="block w-full pl-12 pr-12 py-4 bg-white text-slate-800 placeholder-slate-400 rounded-2xl shadow-xl border-2 border-transparent focus:border-cyan-300 focus:outline-none focus:ring-4 focus:ring-white/20 transition-all text-base"
+                    >
+                    <button 
+                        id="clearSearchBtn" 
+                        class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-600 transition-colors"
+                        title="清除搜尋"
+                    >
+                        <i class="fa-solid fa-circle-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+        <!-- 統計摘要卡片 -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-med-50 text-med-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-filter"></i>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">目前篩選結果</p>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="filteredCount" class="text-2xl sm:text-3xl font-bold text-slate-800">0</span>
+                        <span class="text-xs text-slate-500">間醫院</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-hospital"></i>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">本系統總收錄數</p>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="totalCount" class="text-2xl sm:text-3xl font-bold text-slate-800">0</span>
+                        <span class="text-xs text-slate-500">間代表性醫院</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-center gap-4 cursor-pointer hover:border-amber-300 transition-colors" id="favoriteSummaryCard" title="點擊切換僅顯示我的最愛">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-star"></i>
+                </div>
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">我的最愛收藏</p>
+                    <div class="flex items-baseline gap-1.5">
+                        <span id="favoriteCount" class="text-2xl sm:text-3xl font-bold text-slate-800">0</span>
+                        <span class="text-xs text-slate-500">間常去醫院</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 篩選器工具列 -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <!-- 縣市與層級下拉選單 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-grow max-w-2xl">
+                    <div class="flex flex-col gap-1.5">
+                        <label for="cityFilter" class="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-location-dot text-med-600"></i> 依縣市篩選
+                        </label>
+                        <select id="cityFilter" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-med-500 focus:border-med-500 transition-all cursor-pointer">
+                            <!-- 由 JS 動態填入 22 縣市 -->
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <label for="levelFilter" class="text-xs font-semibold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
+                            <i class="fa-solid fa-layer-group text-med-600"></i> 依醫院層級篩選
+                        </label>
+                        <select id="levelFilter" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-med-500 focus:border-med-500 transition-all cursor-pointer">
+                            <option value="全部">全部層級</option>
+                            <option value="醫學中心">醫學中心</option>
+                            <option value="區域醫院">區域醫院</option>
+                            <option value="地區醫院/專科">地區醫院 / 專科</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 右側操作按鈕：「我的最愛」切換 & 重設篩選 -->
+                <div class="flex flex-wrap items-center gap-3 pt-2 lg:pt-5">
+                    <button 
+                        id="favoriteToggleBtn" 
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200"
+                    >
+                        <i class="fa-regular fa-star" id="favoriteToggleIcon"></i>
+                        <span>只看我的最愛</span>
+                    </button>
+
+                    <button 
+                        id="resetFiltersBtn" 
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 hover:text-slate-800 transition-all cursor-pointer"
+                    >
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>重設條件</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 醫院卡片網格列表 -->
+        <section>
+            <div id="hospitalGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                <!-- 卡片由 JavaScript 動態渲染 -->
+            </div>
+
+            <!-- 無搜尋結果提示畫面 -->
+            <div id="emptyState" class="hidden bg-white rounded-3xl border border-slate-200 border-dashed p-12 text-center my-6">
+                <div class="w-16 h-16 mx-auto bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center text-3xl mb-4">
+                    <i class="fa-solid fa-magnifying-glass-minus"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-800 mb-2">找不到符合條件的醫院</h3>
+                <p class="text-sm text-slate-500 max-w-md mx-auto mb-6">
+                    請試著更換搜尋關鍵字、調整縣市或層級篩選，或是直接前往下方的「衛福部醫事機構查詢系統」查詢全台完整 481 間醫院名冊。
+                </p>
+                <button 
+                    id="emptyResetBtn" 
+                    class="inline-flex items-center gap-2 px-5 py-2.5 bg-med-600 hover:bg-med-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer"
+                >
+                    <i class="fa-solid fa-rotate-left"></i> 顯示所有醫院
+                </button>
+            </div>
+        </section>
+
+        <!-- 官方資料與全國查詢入口區塊 -->
+        <section class="mt-12 bg-gradient-to-br from-slate-800 to-slate-900 text-white rounded-3xl p-6 sm:p-8 lg:p-10 shadow-xl relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-64 h-64 bg-med-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            
+            <div class="relative z-10">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-block text-xs font-semibold tracking-wider uppercase text-cyan-300 bg-cyan-950/80 border border-cyan-800/50 px-3 py-1 rounded-full mb-3">
+                            官方資料來源與完整名冊
+                        </span>
+                        <h2 class="text-2xl sm:text-3xl font-bold">全國 481 間醫院官方查詢入口</h2>
+                        <p class="text-slate-300 text-sm mt-2 max-w-2xl">
+                            本頁面收錄全台 22 縣市最具代表性的醫學中心、區域醫院與離島重要醫院。若您需要查詢全台所有醫院、診所或即時病床/科別資訊，請直接利用以下政府官方系統：
+                        </p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- 衛福部醫事機構查詢系統 -->
+                    <a href="https://ma.mohw.gov.tw/Accessibility" target="_blank" rel="noopener noreferrer" 
+                       class="group bg-white/10 hover:bg-white/15 border border-white/10 hover:border-cyan-400/50 rounded-2xl p-5 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-building-shield"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-white group-hover:text-cyan-200 transition-colors">衛福部醫事機構查詢系統</h3>
+                            <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
+                                衛生福利部官方無障礙查詢介面，提供最權威的合法醫事機構名冊、執業科別與聯絡地址。
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-cyan-300">
+                            <span>前往查詢</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </div>
+                    </a>
+
+                    <!-- 台灣醫院入口網 -->
+                    <a href="https://medportal.tw/" target="_blank" rel="noopener noreferrer" 
+                       class="group bg-white/10 hover:bg-white/15 border border-white/10 hover:border-cyan-400/50 rounded-2xl p-5 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-globe"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-white group-hover:text-emerald-200 transition-colors">台灣醫院入口網</h3>
+                            <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
+                                整合全台各地醫院之快速入口與相關醫療資訊，方便民眾依區域瀏覽與檢索。
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-emerald-300">
+                            <span>前往網站</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </div>
+                    </a>
+
+                    <!-- 政府資料開放平臺 -->
+                    <a href="https://data.gov.tw/dataset/39280" target="_blank" rel="noopener noreferrer" 
+                       class="group bg-white/10 hover:bg-white/15 border border-white/10 hover:border-cyan-400/50 rounded-2xl p-5 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg mb-4 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-database"></i>
+                            </div>
+                            <h3 class="font-bold text-lg text-white group-hover:text-amber-200 transition-colors">政府資料開放平臺</h3>
+                            <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
+                                健保署開放下載之「醫院名冊」資料集，適合研究人員與開發者介接全台完整醫院清單。
+                            </p>
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-amber-300">
+                            <span>檢視資料集</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-white border-t border-slate-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-heart-pulse text-med-600"></i>
+                <span>台灣醫院入口網站總覽 • 便利醫療導航工具</span>
+            </div>
+            <p class="text-center sm:text-right">
+                資料僅供快速導航參考，各醫院最新門診時間與聯絡電話請以官方網站公告為準。
+            </p>
+        </div>
+    </footer>
+
+    <!-- Toast 通知訊息元件 -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="bg-slate-800 text-white px-5 py-2.5 rounded-full shadow-lg flex items-center gap-2 text-sm font-medium border border-slate-700">
+            <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="toastMessage">已更新</span>
+        </div>
+    </div>
+
+    <script>
+        // 1. 全台 22 縣市清單
+        const CITIES = [
+            "全部", "台北市", "新北市", "基隆市", "桃園市", "新竹市", "新竹縣", 
+            "苗栗縣", "台中市", "彰化縣", "南投縣", "雲林縣", "嘉義市", "嘉義縣", 
+            "台南市", "高雄市", "屏東縣", "宜蘭縣", "花蓮縣", "台東縣", 
+            "澎湖縣", "金門縣", "連江縣"
+        ];
+
+        // 2. 內建全台 22 縣市代表性醫院真實資料（共 58 間）
+        const HOSPITALS = [
+            // --- 台北市 ---
+            {
+                id: "ntuh",
+                name: "國立臺灣大學醫學院附設醫院 (台大醫院)",
+                city: "台北市",
+                district: "中正區",
+                level: "醫學中心",
+                phone: "02-2312-3456",
+                address: "台北市中正區中山南路7號",
+                desc: "台灣歷史最悠久的國家級醫學中心，涵蓋各專科頂尖醫療團隊與急重症照護。",
+                url: "https://www.ntuh.gov.tw/"
+            },
+            {
+                id: "vghtpe",
+                name: "臺北榮民總醫院 (台北榮總)",
+                city: "台北市",
+                district: "北投區",
+                level: "醫學中心",
+                phone: "02-2871-2121",
+                address: "台北市北投區石牌路二段201號",
+                desc: "國內頂尖公立醫學中心，以重粒子癌症治療、神經醫學及高齡醫學聞名。",
+                url: "https://www.vghtpe.gov.tw/"
+            },
+            {
+                id: "tsgh",
+                name: "三軍總醫院 (內湖總院)",
+                city: "台北市",
+                district: "內湖區",
+                level: "醫學中心",
+                phone: "02-8792-3311",
+                address: "台北市內湖區成功路二段325號",
+                desc: "國防醫學院教學醫院，為內湖南港地區重要急重症醫療中心。",
+                url: "https://wwwv.tsgh.ndmctsgh.edu.tw/"
+            },
+            {
+                id: "mmh-tpe",
+                name: "馬偕紀念醫院 (台北院區)",
+                city: "台北市",
+                district: "中山區",
+                level: "醫學中心",
+                phone: "02-2543-3535",
+                address: "台北市中山區中山北路二段92號",
+                desc: "百年教會醫學中心，在婦產科、小兒科與重症醫療領域享有盛譽。",
+                url: "https://www.mmh.org.tw/"
+            },
+            {
+                id: "skh",
+                name: "新光吳火獅紀念醫院 (新光醫院)",
+                city: "台北市",
+                district: "士林區",
+                level: "醫學中心",
+                phone: "02-2833-2211",
+                address: "台北市士林區文昌路95號",
+                desc: "士林北投區指標性醫學中心，具備先進精準醫療與健康檢查中心。",
+                url: "https://www.skh.org.tw/"
+            },
+            {
+                id: "cgh-tpe",
+                name: "國泰綜合醫院 (台北總院)",
+                city: "台北市",
+                district: "大安區",
+                level: "醫學中心",
+                phone: "02-2708-2121",
+                address: "台北市大安區仁愛路四段280號",
+                desc: "位於台北市東區核心，提供全人整合醫療與高品質專科照護。",
+                url: "https://www.cgh.org.tw/"
+            },
+            {
+                id: "wanfang",
+                name: "臺北市立萬芳醫院",
+                city: "台北市",
+                district: "文山區",
+                level: "醫學中心",
+                phone: "02-2930-7930",
+                address: "台北市文山區興隆路三段111號",
+                desc: "由臺北醫學大學委託經營，守護文山區及新店鄰近居民健康。",
+                url: "https://www.wanfang.gov.tw/"
+            },
+            {
+                id: "tmuh",
+                name: "臺北醫學大學附設醫院 (北醫附醫)",
+                city: "台北市",
+                district: "信義區",
+                level: "區域醫院",
+                phone: "02-2737-2181",
+                address: "台北市信義區吳興街252號",
+                desc: "鄰近台北101，結合智慧醫療、達文西手術與癌症質子治療。",
+                url: "https://www.tmuh.org.tw/"
+            },
+            {
+                id: "chgh",
+                name: "振興醫療財團法人振興醫院",
+                city: "台北市",
+                district: "北投區",
+                level: "區域醫院",
+                phone: "02-2826-4400",
+                address: "台北市北投區振興街45號",
+                desc: "以心臟醫學中心聞名全台，並具備完善復健醫學與長照資源。",
+                url: "https://www.chgh.org.tw/"
+            },
+            {
+                id: "tpech",
+                name: "臺北市立聯合醫院 (總院)",
+                city: "台北市",
+                district: "大同區",
+                level: "區域醫院",
+                phone: "02-2555-3000",
+                address: "台北市大同區鄭州路145號",
+                desc: "整合仁愛、中興、和平婦幼、忠孝、陽明等院區之公立醫療網絡。",
+                url: "https://tpech.gov.taipei/"
+            },
+            {
+                id: "cgmh-tpe",
+                name: "台北長庚紀念醫院",
+                city: "台北市",
+                district: "松山區",
+                level: "區域醫院",
+                phone: "02-2713-5211",
+                address: "台北市松山區敦化北路199號",
+                desc: "長庚醫療體系位於台北市區之重要據點，提供便利門診與專科服務。",
+                url: "https://www.cgmh.org.tw/tw/Systems/BranchInfo/1"
+            },
+            {
+                id: "tah",
+                name: "臺安醫院",
+                city: "台北市",
+                district: "松山區",
+                level: "地區醫院/專科",
+                phone: "02-2771-8151",
+                address: "台北市松山區八德路二段424號",
+                desc: "推廣預防醫學與健康生活型態，具備國際醫療與優質婦幼照護。",
+                url: "https://www.tahsda.org.tw/"
+            },
+
+            // --- 新北市 ---
+            {
+                id: "femh",
+                name: "亞東紀念醫院",
+                city: "新北市",
+                district: "板橋區",
+                level: "醫學中心",
+                phone: "02-8966-7000",
+                address: "新北市板橋區南雅南路二段21號",
+                desc: "新北市首間醫學中心，心臟血管醫學與微創手術表現卓越。",
+                url: "https://www.femh.org.tw/"
+            },
+            {
+                id: "shh",
+                name: "衛生福利部雙和醫院",
+                city: "新北市",
+                district: "中和區",
+                level: "醫學中心",
+                phone: "02-2249-0088",
+                address: "新北市中和區中正路291號",
+                desc: "臺北醫學大學經營之醫學中心，為中永和地區重要急重症後盾。",
+                url: "https://www.shh.org.tw/"
+            },
+            {
+                id: "tzuchi-tpe",
+                name: "台北慈濟醫院",
+                city: "新北市",
+                district: "新店區",
+                level: "醫學中心",
+                phone: "02-6628-9779",
+                address: "新北市新店區建國路289號",
+                desc: "人文與科技並重之醫學中心，提供大新店地區全方位優質醫療。",
+                url: "https://taipei.tzuchi.com.tw/"
+            },
+            {
+                id: "mmh-ts",
+                name: "淡水馬偕紀念醫院",
+                city: "新北市",
+                district: "淡水區",
+                level: "醫學中心",
+                phone: "02-2809-4661",
+                address: "新北市淡水區民生路45號",
+                desc: "守護北海岸與淡水八里居民，與台北院區共享醫學中心醫療資源。",
+                url: "https://www.mmh.org.tw/"
+            },
+            {
+                id: "fju",
+                name: "輔仁大學附設醫院 (輔大醫院)",
+                city: "新北市",
+                district: "泰山區",
+                level: "區域醫院",
+                phone: "02-8512-8888",
+                address: "新北市泰山區貴子路69號",
+                desc: "新莊泰山五股區現代化醫院，結合輔大醫學教育與創新智慧醫療。",
+                url: "https://www.hospital.fju.edu.tw/"
+            },
+            {
+                id: "cth",
+                name: "天主教耕莘醫院 (新店總院)",
+                city: "新北市",
+                district: "新店區",
+                level: "區域醫院",
+                phone: "02-2219-3391",
+                address: "新北市新店區中正路362號",
+                desc: "深耕大新店數十年，秉持愛主愛人精神提供全人社區照護。",
+                url: "https://www.cth.org.tw/"
+            },
+            {
+                id: "ntch",
+                name: "新北市立聯合醫院 (三重院區)",
+                city: "新北市",
+                district: "三重區",
+                level: "區域醫院",
+                phone: "02-2982-9111",
+                address: "新北市三重區新北大道一段3號",
+                desc: "服務三重與蘆洲地區民眾，設有三重及板橋兩個院區。",
+                url: "https://www.ntch.ntpc.gov.tw/"
+            },
+
+            // --- 基隆市 ---
+            {
+                id: "cgmh-kl",
+                name: "基隆長庚紀念醫院",
+                city: "基隆市",
+                district: "安樂區",
+                level: "區域醫院",
+                phone: "02-2431-3131",
+                address: "基隆市安樂區麥金路222號",
+                desc: "基隆與東北角規模最大之重度級急救責任醫院。",
+                url: "https://www.cgmh.org.tw/tw/Systems/BranchInfo/2"
+            },
+            {
+                id: "kln-mohw",
+                name: "衛生福利部基隆醫院",
+                city: "基隆市",
+                district: "信義區",
+                level: "區域醫院",
+                phone: "02-2429-2525",
+                address: "基隆市信義區信二路268號",
+                desc: "百年公立醫院，深耕基隆市區提供全方位急門診與長照服務。",
+                url: "https://www.kln.mohw.gov.tw/"
+            },
+
+            // --- 桃園市 ---
+            {
+                id: "cgmh-lk",
+                name: "林口長庚紀念醫院",
+                city: "桃園市",
+                district: "龜山區",
+                level: "醫學中心",
+                phone: "03-328-1200",
+                address: "桃園市龜山區復興街5號",
+                desc: "全台規模最大醫學中心，具備質子放射治療中心與跨國級研究量能。",
+                url: "https://www.cgmh.org.tw/tw/Systems/BranchInfo/3"
+            },
+            {
+                id: "tygh",
+                name: "衛生福利部桃園醫院",
+                city: "桃園市",
+                district: "桃園區",
+                level: "區域醫院",
+                phone: "03-369-9721",
+                address: "桃園市桃園區中山路1492號",
+                desc: "大桃園核心公立醫院與傳染病防治應變醫院，守護市民健康。",
+                url: "https://www.tygh.mohw.gov.tw/"
+            },
+            {
+                id: "lsh",
+                name: "聯新國際醫院",
+                city: "桃園市",
+                district: "平鎮區",
+                level: "區域醫院",
+                phone: "03-494-1234",
+                address: "桃園市平鎮區廣泰路77號",
+                desc: "南桃園指標性區域教學醫院，並承接桃園國際機場醫療中心任務。",
+                url: "https://www.landseedhospital.com.tw/"
+            },
+            {
+                id: "msh",
+                name: "敏盛綜合醫院 (經國總院)",
+                city: "桃園市",
+                district: "桃園區",
+                level: "區域醫院",
+                phone: "03-317-9599",
+                address: "桃園市桃園區經國路168號",
+                desc: "桃園在地老字號大型醫療體系，致力於智慧醫療與慢性病管理。",
+                url: "https://www.e-ms.com.tw/"
+            },
+
+            // --- 新竹市 ---
+            {
+                id: "ntuh-hch",
+                name: "新竹臺大分院 (新竹醫院)",
+                city: "新竹市",
+                district: "北區",
+                level: "區域醫院",
+                phone: "03-532-6151",
+                address: "新竹市北區經國路一段442巷25號",
+                desc: "整合台大醫療資源，為大新竹地區民眾提供醫學中心級照護。",
+                url: "https://www.hch.gov.tw/"
+            },
+            {
+                id: "mmh-hc",
+                name: "新竹馬偕紀念醫院",
+                city: "新竹市",
+                district: "東區",
+                level: "區域醫院",
+                phone: "03-611-9595",
+                address: "新竹市東區光復路二段690號",
+                desc: "鄰近新竹科學園區，設有竹竹苗唯一兒童醫院，婦幼醫療極具口碑。",
+                url: "https://www.hc.mmh.org.tw/"
+            },
+
+            // --- 新竹縣 ---
+            {
+                id: "ntuh-bmh",
+                name: "新竹臺大分院 (生醫醫院竹北院區)",
+                city: "新竹縣",
+                district: "竹北市",
+                level: "區域醫院",
+                phone: "03-667-7600",
+                address: "新竹縣竹北市生醫路一段2號",
+                desc: "位於新竹生物醫學園區內，主打急重症醫療與臨床轉譯研究。",
+                url: "https://www.hch.gov.tw/"
+            },
+            {
+                id: "cmu-hc",
+                name: "中國醫藥大學新竹附設醫院",
+                city: "新竹縣",
+                district: "竹北市",
+                level: "區域醫院",
+                phone: "03-558-0558",
+                address: "新竹縣竹北市興隆路一段199號",
+                desc: "竹北現代化綜合醫院，導入AI智慧輔助診斷與微創手術設備。",
+                url: "https://www.cmu-hch.cmu.edu.tw/"
+            },
+
+            // --- 苗栗縣 ---
+            {
+                id: "dachien",
+                name: "大千綜合醫院",
+                city: "苗栗縣",
+                district: "苗栗市",
+                level: "區域醫院",
+                phone: "037-357-125",
+                address: "苗栗縣苗栗市恭敬路36號",
+                desc: "苗栗縣唯一重度級急救責任醫院，守護縣民急重症與癌症治療。",
+                url: "https://www.dachien.com.tw/"
+            },
+            {
+                id: "wg-h",
+                name: "為恭紀念醫院",
+                city: "苗栗縣",
+                district: "頭份市",
+                level: "區域醫院",
+                phone: "037-676-811",
+                address: "苗栗縣頭份市信義路128號",
+                desc: "服務苗北地區（頭份、竹南），與中國附醫策略聯盟提升醫療品質。",
+                url: "https://www.weigong.org.tw/"
+            },
+
+            // --- 台中市 ---
+            {
+                id: "vghtc",
+                name: "臺中榮民總醫院 (台中榮總)",
+                city: "台中市",
+                district: "西屯區",
+                level: "醫學中心",
+                phone: "04-2359-2525",
+                address: "台中市西屯區臺灣大道四段1650號",
+                desc: "中台灣唯一公立醫學中心，榮獲全球最佳智慧醫院肯定。",
+                url: "https://www.vghtc.gov.tw/"
+            },
+            {
+                id: "cmuh",
+                name: "中國醫藥大學附設醫院 (中國附醫)",
+                city: "台中市",
+                district: "北區",
+                level: "醫學中心",
+                phone: "04-2205-2121",
+                address: "台中市北區育德路2號",
+                desc: "中部指標性醫學中心，結合中西醫整合醫療與尖端細胞治療。",
+                url: "https://www.cmuh.cmu.edu.tw/"
+            },
+            {
+                id: "csh",
+                name: "中山醫學大學附設醫院 (中山附醫)",
+                city: "台中市",
+                district: "南區",
+                level: "醫學中心",
+                phone: "04-2473-9595",
+                address: "台中市南區建國北路一段110號",
+                desc: "中台灣重要醫學中心，以達文西手術、癌症與口腔醫學著稱。",
+                url: "https://www.csh.org.tw/"
+            },
+            {
+                id: "tzuchi-tc",
+                name: "台中慈濟醫院",
+                city: "台中市",
+                district: "潭子區",
+                level: "區域醫院",
+                phone: "04-3606-0666",
+                address: "台中市潭子區豐興路一段88號",
+                desc: "服務北台中、潭子與豐原地區，結合中醫與溫馨人性化照護。",
+                url: "https://taichung.tzuchi.com.tw/"
+            },
+            {
+                id: "ktgh",
+                name: "光田綜合醫院 (沙鹿總院)",
+                city: "台中市",
+                district: "沙鹿區",
+                level: "區域醫院",
+                phone: "04-2662-5111",
+                address: "台中市沙鹿區沙田路117號",
+                desc: "台中海線百年大型醫院，提供海線居民完整急重症照護。",
+                url: "https://www.ktgh.com.tw/"
+            },
+            {
+                id: "sltung",
+                name: "童綜合醫院 (梧棲院區)",
+                city: "台中市",
+                district: "梧棲區",
+                level: "區域醫院",
+                phone: "04-2658-1919",
+                address: "台中市梧棲區臺灣大道八段699號",
+                desc: "中部海線指標醫院，擁有國際醫療中心與先進緊急救護設備。",
+                url: "https://www.sltung.com.tw/"
+            },
+
+            // --- 彰化縣 ---
+            {
+                id: "cch",
+                name: "彰化基督教醫院 (彰基總院)",
+                city: "彰化縣",
+                district: "彰化市",
+                level: "醫學中心",
+                phone: "04-723-8595",
+                address: "彰化縣彰化市南校街135號",
+                desc: "雲林彰化南投唯一醫學中心，深耕中台灣超過百年。",
+                url: "https://www.cch.org.tw/"
+            },
+            {
+                id: "show",
+                name: "秀傳紀念醫院 (彰化院區)",
+                city: "彰化縣",
+                district: "彰化市",
+                level: "區域醫院",
+                phone: "04-725-6166",
+                address: "彰化縣彰化市中山路一段542號",
+                desc: "秀傳醫療體系創始醫院，與彰濱秀傳共同守護彰化民眾健康。",
+                url: "https://www.show.org.tw/"
+            },
+
+            // --- 南投縣 ---
+            {
+                id: "nant-mohw",
+                name: "衛生福利部南投醫院",
+                city: "南投縣",
+                district: "南投市",
+                level: "區域醫院",
+                phone: "049-223-1150",
+                address: "南投縣南投市復興路478號",
+                desc: "南投縣醫療量能最完整之公立醫院，守護全縣急門診與長照需求。",
+                url: "https://www.nant.mohw.gov.tw/"
+            },
+            {
+                id: "pch",
+                name: "埔里基督教醫院 (埔基)",
+                city: "南投縣",
+                district: "埔里鎮",
+                level: "區域醫院",
+                phone: "049-291-2151",
+                address: "南投縣埔里鎮鐵山路1號",
+                desc: "大埔里與偏鄉山地醫療守護者，具深厚社區健康營造基礎。",
+                url: "https://www.pch.org.tw/"
+            },
+
+            // --- 雲林縣 ---
+            {
+                id: "ntuh-ylh",
+                name: "臺大醫院雲林分院 (斗六院區)",
+                city: "雲林縣",
+                district: "斗六市",
+                level: "區域醫院",
+                phone: "05-532-3911",
+                address: "雲林縣斗六市雲林路二段579號",
+                desc: "引進台大醫學中心團隊進駐雲林，大幅提升雲林急重症醫療水準。",
+                url: "https://www.ylh.gov.tw/"
+            },
+            {
+                id: "cmu-bg",
+                name: "中國醫藥大學北港附設醫院",
+                city: "雲林縣",
+                district: "北港鎮",
+                level: "區域醫院",
+                phone: "05-783-7901",
+                address: "雲林縣北港鎮新德路123號",
+                desc: "守護雲林海線地區民眾，提供中西醫整合與高齡友善醫療。",
+                url: "https://www.bh.cmu.edu.tw/"
+            },
+
+            // --- 嘉義市 ---
+            {
+                id: "cych",
+                name: "戴德森醫療財團法人嘉義基督教醫院 (嘉基)",
+                city: "嘉義市",
+                district: "東區",
+                level: "區域醫院",
+                phone: "05-276-5041",
+                address: "嘉義市東區忠孝路539號",
+                desc: "雲嘉地區指標性教會醫院，急重症、癌症照護與早療服務極具口碑。",
+                url: "https://www.cych.org.tw/"
+            },
+            {
+                id: "stm",
+                name: "天主教聖馬爾定醫院",
+                city: "嘉義市",
+                district: "東區",
+                level: "區域醫院",
+                phone: "05-275-6000",
+                address: "嘉義市東區大雅路二段565號",
+                desc: "嘉義重要區域教學醫院，深耕在地並照護阿里山偏鄉居民。",
+                url: "https://www.stm.org.tw/"
+            },
+
+            // --- 嘉義縣 ---
+            {
+                id: "cgmh-cy",
+                name: "嘉義長庚紀念醫院",
+                city: "嘉義縣",
+                district: "朴子市",
+                level: "區域醫院",
+                phone: "05-362-1000",
+                address: "嘉義縣朴子市嘉朴路西段6號",
+                desc: "雲嘉海線最大規模重度級急救責任醫院，整合長庚體系尖端設備。",
+                url: "https://www.cgmh.org.tw/tw/Systems/BranchInfo/6"
+            },
+            {
+                id: "tzuchi-dl",
+                name: "大林慈濟醫院",
+                city: "嘉義縣",
+                district: "大林鎮",
+                level: "區域醫院",
+                phone: "05-264-8000",
+                address: "嘉義縣大林鎮民生路2號",
+                desc: "以關節微創手術與溫馨田園醫療環境聞名，服務雲嘉地區民眾。",
+                url: "https://dalin.tzuchi.com.tw/"
+            },
+
+            // --- 台南市 ---
+            {
+                id: "nckuh",
+                name: "國立成功大學醫學院附設醫院 (成大醫院)",
+                city: "台南市",
+                district: "北區",
+                level: "醫學中心",
+                phone: "06-235-3535",
+                address: "台南市北區勝利路138號",
+                desc: "雲嘉南唯一國立大學醫學中心，兼具頂尖臨床、研究與急重症照護。",
+                url: "https://www.hosp.ncku.edu.tw/"
+            },
+            {
+                id: "chimei",
+                name: "奇美醫療財團法人奇美醫院 (永康總院)",
+                city: "台南市",
+                district: "永康區",
+                level: "醫學中心",
+                phone: "06-281-2811",
+                address: "台南市永康區中華路901號",
+                desc: "大台南地區規模最大醫學中心，具備完善智慧醫療與急重症體系。",
+                url: "https://www.chimei.org.tw/"
+            },
+            {
+                id: "tnhosp",
+                name: "衛生福利部臺南醫院",
+                city: "台南市",
+                district: "中西區",
+                level: "區域醫院",
+                phone: "06-220-0055",
+                address: "台南市中西區中山路125號",
+                desc: "台南市中心百年公立醫院，與成大醫院深度合作守護市民健康。",
+                url: "https://www.tnhosp.mohw.gov.tw/"
+            },
+
+            // --- 高雄市 ---
+            {
+                id: "kmuh",
+                name: "高雄醫學大學附設中和紀念醫院 (高醫)",
+                city: "高雄市",
+                district: "三民區",
+                level: "醫學中心",
+                phone: "07-312-1101",
+                address: "高雄市三民區自由一路100號",
+                desc: "南台灣歷史最悠久的大學醫學中心，提供全方位重症與專科醫療。",
+                url: "https://www.kmuh.org.tw/"
+            },
+            {
+                id: "vghks",
+                name: "高雄榮民總醫院 (高雄榮總)",
+                city: "高雄市",
+                district: "左營區",
+                level: "醫學中心",
+                phone: "07-342-2121",
+                address: "高雄市左營區大中一路386號",
+                desc: "高雄與屏東地區唯一公立醫學中心，以心臟血管中心聞名全台。",
+                url: "https://www.vghks.gov.tw/"
+            },
+            {
+                id: "cgmh-ks",
+                name: "高雄長庚紀念醫院",
+                city: "高雄市",
+                district: "鳥松區",
+                level: "醫學中心",
+                phone: "07-731-7123",
+                address: "高雄市鳥松區大埤路123號",
+                desc: "南台灣規模最大醫學中心，以肝臟移植及質子治療中心著稱。",
+                url: "https://www.cgmh.org.tw/tw/Systems/BranchInfo/8"
+            },
+            {
+                id: "edah",
+                name: "義大醫療財團法人義大醫院",
+                city: "高雄市",
+                district: "燕巢區",
+                level: "醫學中心",
+                phone: "07-615-0011",
+                address: "高雄市燕巢區義大路1號",
+                desc: "服務北高雄與南台南地區，為新晉升之準醫學中心/醫學中心級醫院。",
+                url: "https://www.edah.org.tw/"
+            },
+
+            // --- 屏東縣 ---
+            {
+                id: "ptch",
+                name: "屏東基督教醫院 (屏基)",
+                city: "屏東縣",
+                district: "屏東市",
+                level: "區域醫院",
+                phone: "08-736-8686",
+                address: "屏東縣屏東市大連路60號",
+                desc: "深耕屏東超過七十年，提供完善急重症、心臟血管與原鄉照護。",
+                url: "https://www.ptch.org.tw/"
+            },
+            {
+                id: "pnh-mohw",
+                name: "衛生福利部屏東醫院",
+                city: "屏東縣",
+                district: "屏東市",
+                level: "區域醫院",
+                phone: "08-736-3011",
+                address: "屏東縣屏東市自由路270號",
+                desc: "屏東地區公立核心醫院，與高醫合作強化腫瘤治療與急重症量能。",
+                url: "https://www.pntn.mohw.gov.tw/"
+            },
+
+            // --- 宜蘭縣 ---
+            {
+                id: "pohai",
+                name: "羅東博愛醫院",
+                city: "宜蘭縣",
+                district: "羅東鎮",
+                level: "區域醫院",
+                phone: "03-954-3131",
+                address: "宜蘭縣羅東鎮南昌街83號",
+                desc: "宜蘭縣規模最大之重度級急救責任醫院，守護蘭陽平原健康。",
+                url: "https://www.pohai.org.tw/"
+            },
+            {
+                id: "smh",
+                name: "羅東聖母醫院",
+                city: "宜蘭縣",
+                district: "羅東鎮",
+                level: "區域醫院",
+                phone: "03-954-4106",
+                address: "宜蘭縣羅東鎮中正南路160號",
+                desc: "由靈醫會創辦，以溫馨長照與偏鄉醫療服務深受宜蘭人信賴。",
+                url: "https://www.smh.org.tw/"
+            },
+            {
+                id: "ymuh",
+                name: "國立陽明交通大學附設醫院 (蘭陽院區)",
+                city: "宜蘭縣",
+                district: "宜蘭市",
+                level: "區域醫院",
+                phone: "03-932-5192",
+                address: "宜蘭縣宜蘭市校舍路169號",
+                desc: "溪北地區重要公立醫院，結合大學醫學中心級教學研究資源。",
+                url: "https://www.hosp.nycu.edu.tw/"
+            },
+
+            // --- 花蓮縣 ---
+            {
+                id: "tzuchi-hl",
+                name: "花蓮慈濟醫院",
+                city: "花蓮縣",
+                district: "花蓮市",
+                level: "醫學中心",
+                phone: "03-856-1825",
+                address: "花蓮縣花蓮市中央路三段707號",
+                desc: "東台灣唯一醫學中心，肩負花東地區急重症與罕見疾病最後防線。",
+                url: "https://hlm.tzuchi.com.tw/"
+            },
+            {
+                id: "mch-hl",
+                name: "臺灣基督教門諾會醫療財團法人門諾醫院",
+                city: "花蓮縣",
+                district: "花蓮市",
+                level: "區域醫院",
+                phone: "03-824-1234",
+                address: "花蓮縣花蓮市民權路44號",
+                desc: "深耕東部逾七十年，以婦產科、復健與偏鄉巡迴醫療聞名。",
+                url: "https://www.mch.org.tw/"
+            },
+
+            // --- 台東縣 ---
+            {
+                id: "tt-mmh",
+                name: "台東馬偕紀念醫院",
+                city: "台東縣",
+                district: "台東市",
+                level: "區域醫院",
+                phone: "089-310-150",
+                address: "台東縣台東市長沙街303巷1號",
+                desc: "台東縣唯一重度級急救責任醫院，守護全縣急重症與心臟血管照護。",
+                url: "https://ttw3.mmh.org.tw/"
+            },
+            {
+                id: "taid-mohw",
+                name: "衛生福利部臺東醫院",
+                city: "台東縣",
+                district: "台東市",
+                level: "地區醫院/專科",
+                phone: "089-324-112",
+                address: "台東縣台東市五權街1號",
+                desc: "台東百年公立醫院，提供一般急門診、精神科與公衛醫療服務。",
+                url: "https://www.tait.mohw.gov.tw/"
+            },
+
+            // --- 澎湖縣 ---
+            {
+                id: "ph-mohw",
+                name: "衛生福利部澎湖醫院",
+                city: "澎湖縣",
+                district: "馬公市",
+                level: "地區醫院/專科",
+                phone: "06-926-1151",
+                address: "澎湖縣馬公市中正路10號",
+                desc: "澎湖本島歷史最悠久的公立醫院，提供島民穩定醫療與緊急救護。",
+                url: "https://www.pngh.mohw.gov.tw/"
+            },
+            {
+                id: "tsgh-ph",
+                name: "三軍總醫院澎湖分院",
+                city: "澎湖縣",
+                district: "馬公市",
+                level: "地區醫院/專科",
+                phone: "06-921-1116",
+                address: "澎湖縣馬公市前寮里90號",
+                desc: "與三總內湖總院連線，為澎湖居民提供專科支援與高壓氧治療。",
+                url: "https://afph.tsgh.ndmctsgh.edu.tw/"
+            },
+
+            // --- 金門縣 ---
+            {
+                id: "km-mohw",
+                name: "衛生福利部金門醫院",
+                city: "金門縣",
+                district: "金湖鎮",
+                level: "地區醫院/專科",
+                phone: "082-332-546",
+                address: "金門縣金湖鎮復興路2號",
+                desc: "金門縣唯一醫院，由台北榮總支援專科醫師，守護金門軍民健康。",
+                url: "https://www.kmhp.mohw.gov.tw/"
+            },
+
+            // --- 連江縣 ---
+            {
+                id: "lj-hosp",
+                name: "連江縣立醫院",
+                city: "連江縣",
+                district: "南竿鄉",
+                level: "地區醫院/專科",
+                phone: "0836-23995",
+                address: "連江縣南竿鄉復興村217號",
+                desc: "馬祖地區核心公立醫療機構，與台灣本島醫學中心合作遠距會診。",
+                url: "https://www.matsuhosp.gov.tw/"
+            }
+        ];
+
+        // 3. 應用程式狀態 (State)
+        const STATE_KEY = 'tw_hospitals_favorites_v1';
+        let favorites = [];
+        let onlyShowFavorites = false;
+
+        // DOM 元素參照
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        const cityFilter = document.getElementById('cityFilter');
+        const levelFilter = document.getElementById('levelFilter');
+        const favoriteToggleBtn = document.getElementById('favoriteToggleBtn');
+        const favoriteToggleIcon = document.getElementById('favoriteToggleIcon');
+        const favoriteSummaryCard = document.getElementById('favoriteSummaryCard');
+        const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+        const emptyResetBtn = document.getElementById('emptyResetBtn');
+        const hospitalGrid = document.getElementById('hospitalGrid');
+        const emptyState = document.getElementById('emptyState');
+
+        const filteredCountEl = document.getElementById('filteredCount');
+        const totalCountEl = document.getElementById('totalCount');
+        const favoriteCountEl = document.getElementById('favoriteCount');
+
+        // 4. 初始化
+        function init() {
+            // 載入 localStorage 收藏清單
+            try {
+                const saved = localStorage.getItem(STATE_KEY);
+                if (saved) favorites = JSON.parse(saved);
+            } catch (e) {
+                console.warn('無法讀取 localStorage', e);
+                favorites = [];
+            }
+
+            // 填入 22 縣市下拉選單
+            cityFilter.innerHTML = CITIES.map(city => {
+                const label = city === '全部' ? '全部縣市 (22縣市)' : city;
+                return `<option value="${city}">${label}</option>`;
+            }).join('');
+
+            // 顯示總收錄數
+            totalCountEl.textContent = HOSPITALS.length;
+
+            // 綁定事件監聽器
+            searchInput.addEventListener('input', handleSearchInput);
+            clearSearchBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearSearchBtn.classList.add('hidden');
+                renderHospitals();
+                searchInput.focus();
+            });
+            cityFilter.addEventListener('change', renderHospitals);
+            levelFilter.addEventListener('change', renderHospitals);
+            favoriteToggleBtn.addEventListener('click', toggleFavoriteMode);
+            favoriteSummaryCard.addEventListener('click', toggleFavoriteMode);
+            resetFiltersBtn.addEventListener('click', resetAllFilters);
+            emptyResetBtn.addEventListener('click', resetAllFilters);
+
+            // 初次渲染
+            renderHospitals();
+        }
+
+        // 處理搜尋輸入
+        function handleSearchInput() {
+            if (searchInput.value.trim().length > 0) {
+                clearSearchBtn.classList.remove('hidden');
+            } else {
+                clearSearchBtn.classList.add('hidden');
+            }
+            renderHospitals();
+        }
+
+        // 切換「只看我的最愛」模式
+        function toggleFavoriteMode() {
+            onlyShowFavorites = !onlyShowFavorites;
+            updateFavoriteButtonUI();
+            renderHospitals();
+        }
+
+        function updateFavoriteButtonUI() {
+            if (onlyShowFavorites) {
+                favoriteToggleBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-amber-500 text-white border-amber-500 shadow-sm hover:bg-amber-600";
+                favoriteToggleIcon.className = "fa-solid fa-star";
+                favoriteSummaryCard.classList.add('ring-2', 'ring-amber-400', 'bg-amber-50/30');
+            } else {
+                favoriteToggleBtn.className = "inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer bg-slate-50 text-slate-700 border-slate-200 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200";
+                favoriteToggleIcon.className = "fa-regular fa-star";
+                favoriteSummaryCard.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-50/30');
+            }
+        }
+
+        // 重設所有篩選條件
+        function resetAllFilters() {
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            cityFilter.value = '全部';
+            levelFilter.value = '全部';
+            onlyShowFavorites = false;
+            updateFavoriteButtonUI();
+            renderHospitals();
+        }
+
+        // 加入 / 取消收藏
+        window.toggleFavorite = function(id, name) {
+            const index = favorites.indexOf(id);
+            if (index > -1) {
+                favorites.splice(index, 1);
+                showToast(`已將「${name.split(' ')[0]}」從我的最愛移除`, 'remove');
+            } else {
+                favorites.push(id);
+                showToast(`已將「${name.split(' ')[0]}」加入我的最愛`, 'add');
+            }
+            
+            try {
+                localStorage.setItem(STATE_KEY, JSON.stringify(favorites));
+            } catch (e) {
+                console.warn('無法儲存至 localStorage', e);
+            }
+
+            renderHospitals();
+        };
+
+        // 顯示 Toast 訊息
+        let toastTimer;
+        function showToast(msg, type = 'add') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            toastMsg.textContent = msg;
+            if (type === 'add') {
+                toastIcon.className = 'fa-solid fa-star text-amber-400';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-slate-300';
+            }
+
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-4');
+            }, 2200);
+        }
+
+        // 依層級取得標籤樣式
+        function getLevelBadgeClass(level) {
+            switch (level) {
+                case '醫學中心':
+                    return 'bg-med-50 text-med-700 border-med-200';
+                case '區域醫院':
+                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                default:
+                    return 'bg-purple-50 text-purple-700 border-purple-200';
+            }
+        }
+
+        // 核心渲染函式
+        function renderHospitals() {
+            const keyword = searchInput.value.trim().toLowerCase();
+            const selectedCity = cityFilter.value;
+            const selectedLevel = levelFilter.value;
+
+            const filtered = HOSPITALS.filter(h => {
+                // 縣市過濾
+                if (selectedCity !== '全部' && h.city !== selectedCity) return false;
+                // 層級過濾
+                if (selectedLevel !== '全部' && h.level !== selectedLevel) return false;
+                // 我的最愛過濾
+                if (onlyShowFavorites && !favorites.includes(h.id)) return false;
+                // 關鍵字過濾
+                if (keyword) {
+                    const searchTarget = `${h.name} ${h.city} ${h.district} ${h.level} ${h.address} ${h.desc}`.toLowerCase();
+                    if (!searchTarget.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            // 更新統計數字
+            filteredCountEl.textContent = filtered.length;
+            favoriteCountEl.textContent = favorites.length;
+
+            // 空狀態處理
+            if (filtered.length === 0) {
+                hospitalGrid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // 產生卡片 HTML
+            hospitalGrid.innerHTML = filtered.map(h => {
+                const isFav = favorites.includes(h.id);
+                const levelClass = getLevelBadgeClass(h.level);
+                const safeName = h.name.replace(/'/g, "\\'");
+
+                return `
+                <article class="card-hover bg-white rounded-2xl border border-slate-200/90 p-5 flex flex-col justify-between shadow-sm">
+                    <div>
+                        <!-- 頂部標籤列 -->
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
+                                    <i class="fa-solid fa-location-dot text-[10px] text-slate-500"></i> ${h.city}
+                                </span>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${levelClass}">
+                                    ${h.level}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 醫院名稱 -->
+                        <h3 class="text-lg font-bold text-slate-800 leading-snug mb-2">
+                            ${h.name}
+                        </h3>
+
+                        <!-- 簡介 -->
+                        <p class="text-xs sm:text-sm text-slate-500 leading-relaxed mb-4">
+                            ${h.desc}
+                        </p>
+
+                        <!-- 聯絡資訊 -->
+                        <div class="space-y-1.5 text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-3 border border-slate-100 mb-5">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-phone text-med-600 w-4 text-center shrink-0"></i>
+                                <a href="tel:${h.phone}" class="hover:text-med-600 transition-colors font-medium">${h.phone}</a>
+                            </div>
+                            <div class="flex items-start gap-2">
+                                <i class="fa-solid fa-map-pin text-med-600 w-4 text-center shrink-0 mt-0.5"></i>
+                                <span class="leading-tight">${h.address}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 底部操作按鈕 -->
+                    <div class="flex items-center gap-2.5 pt-2">
+                        <a href="${h.url}" target="_blank" rel="noopener noreferrer" 
+                           class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-med-600 hover:bg-med-700 active:bg-med-800 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">
+                            <span>前往官網</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                        <button 
+                            onclick="toggleFavorite('${h.id}', '${safeName}')" 
+                            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-sm font-semibold border transition-all cursor-pointer shrink-0 ${
+                                isFav 
+                                ? 'bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-100' 
+                                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50 hover:text-amber-600 hover:border-amber-200'
+                            }"
+                            title="${isFav ? '取消收藏' : '加入收藏'}"
+                        >
+                            <i class="${isFav ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+                            <span class="hidden sm:inline">${isFav ? '已收藏' : '收藏'}</span>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // 啟動應用程式
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
